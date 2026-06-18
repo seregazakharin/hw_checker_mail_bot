@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% block title %}
+    {% if spec %}
+    {{ student.surname }} {{ student.name }} — {{ current_course_name }}
+    {% else %}
+    {{ current_course_name }} — Сервер поддержки учебного процесса
+    {% endif %}
+{% endblock %}
+{% block content %}
+{% if exam %}
+<div class="exam-panel-common exam-panel-stub"></div>
+<div class="exam-panel-common exam-panel">
+    {{ student.surname }} {{ student.name }} ({{student.group | remove_year_from_group}}),
+    защита ДЗ {{ exam.start.strftime("%H:%M") }}&ndash;{{ exam.end.strftime("%H:%M") }}
+</div>
+{% endif %}
+<div class="screen-wrapper">
+    <div class="content-wrapper">
+        <header class="paper header">
+            <div class="header_menu">
+                {% if spec %}
+                <div class="header_menu-element">
+                    <a href="/courses?semester_id={{ student.semester_id }}&course_id={{ current_course_id }}&group_id={{ student.group_id }}"
+                       class="link" accesskey="ц">
+                        К табли<b>ц</b>е
+                    </a>
+                </div>
+                {% endif %}
+                {% for group_sems in tasks.values() %}
+                {% for sem_courses in group_sems.values() %}
+                {% for course_name, course in sem_courses.items() %}
+                {% if course.id == current_course_id %}
+                <div class="header_menu-element_selected">
+                    {{ course_name }}
+                </div>
+                {% else %}
+                <div class="header_menu-element">
+                    {% if not spec %}
+                    <a href="/student?course_id={{ course.id }}" class="link">
+                        {{ course_name }}
+                    </a>
+                    {% else %}
+                    <a href="/student?student_id={{ student.mark_book_id }}&course_id={{ course.id }}" class="link">
+                        {{ course_name }}
+                    </a>
+                    {% endif %}
+                </div>
+                {% endif %}
+                {% endfor %}
+                {% endfor %}
+                {% endfor %}
+            </div>
+            <div class="header_right-menu">
+                <a href="/mail">
+                    <button class="button">
+                        Сообщения
+                    </button>
+                </a>
+            </div>
+            <div class="header_right-menu">
+                <a href="/logout">
+                    <button class="button">
+                        Выход
+                    </button>
+                </a>
+            </div>
+        </header>
+        <div class="paper content">
+            Студент: {{ student.surname }} {{ student.name }} {{ student.patronymic }}
+            {% if spec %}
+            {{ student.group_name }}
+            {% endif %}
+            <table class="tasks_table">
+                {% for group_sems in tasks.values() %}
+                {% for sem_courses in group_sems.values() %}
+                {% for course_name, course in sem_courses.items() %}
+                {% if course.id == current_course_id %}
+                <br>Преподаватель: {{ course.teacher_name }} {{ course.teacher_surname }} {{ course.teacher_patronymic }}
+                {% for no, module in course | ordered_modules %}
+                <tr>
+                    <td class="tasks_table-cell">
+                        Модуль {{ no }} {% if module.title %} «{{ module.title }}» {% endif %}
+                    </td>
+                    <td class="tasks_table-cell_score {{ module.ok() | get_module_color_class }}">
+                        {{ module.get_student_score() }}
+                    </td>
+                    <td class="tasks_table-cell_score">
+                        {{ module.min_score }}…{{ module.get_max_score() }}
+                    </td>
+                </tr>
+                {% for task in module.tasks %}
+                <tr>
+                    <td class="tasks_table-cell_indent">
+                        {% if not spec %}
+                        <a href="{{url_for("task_info", task_id=task.id)}}" class="link">
+                        {% else %}
+                        <a href="{{url_for("task_info", task_id=task.id, spectate=student.mark_book_id, course_id=current_course_id)}}" class="link">
+                        {% endif %}
+                            {% if task.required %}<b>{% endif %}
+                            {{ task.name }}
+                            {% if task.required %}</b>{% endif %}
+                        </a>
+                        {% if task.best_submission is not none and task.best_submission.comment %}
+                        <span title="{{task.best_submission.comment}}">{{ '\N{SPEECH BALLOON}' }}</span>
+                        {% endif %}
+                    </td>
+                    <td class="tasks_table-cell_score
+                               {% if task.best_submission is not none %}
+                               {{ task.best_submission.status_and_plag() | get_submission_color_class }}
+                               {% endif %}">
+                        {% if task.best_submission is none and task.type != "lab" %}
+                          {{ task.type | task_type_icon }}
+                        {% elif task.type == "lab" and task.lab_type() %}
+                          {{ task.lab_type() | task_type_icon }}
+                        {% else %}
+                          {{ task.best_submission.score }}{% if spec and plagiarism[task.id] %}<sup>©</sup>{% endif %}
+                        {% endif %}
+                    </td>
+                    <td class="tasks_table-cell_score">
+                        {% if task.min_score %}{{task.min_score}}...{% endif %}{{ task.score }}
+                    </td>
+                </tr>
+                {% endfor %}
+                {% endfor %}
+                <tr>
+                    <td class="tasks_table-cell">
+                        Сумма
+                    </td>
+                    <td class="tasks_table-cell_score {{ course.ok() | get_module_color_class }}" colspan="2">
+                        {{ course.get_student_score() }}
+                    </td>
+                </tr>
+                {% if course.ok() %}
+                <h1><strong>Зачёт!</strong>{% if spec %}<sup>({{ course.get_student_score() }})</sup>{% endif %}</h1>
+                {% endif %}
+                {% endif %}
+                {% endfor %}
+                {% endfor %}
+                {% endfor %}
+            </table>
+        </div>
+        {% include 'footer.html' %}
+    </div>
+</div>
+{% endblock %}

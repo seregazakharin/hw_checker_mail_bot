@@ -1,0 +1,9 @@
+{
+  "languages": [
+    "Markdown"
+  ],
+  "type": "lab",
+  "enable_drafts": true,
+  "title": "1. Введение в\u00A0функциональное программирование на\u00A0языке Scala",
+  "variant": "random"
+}

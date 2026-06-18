@@ -1,0 +1,53 @@
+Статически типизированный функциональный язык программирования:
+
+```
+-- Объединение двух списков
+zip(xs : [int], ys : [int]) : [(int, int)] =
+  if null(xs) or null(ys) then []
+  else cons((car(xs), car(ys)), zip(cdr(xs), cdr(ys)));
+
+-- Декартово произведение
+cart_prod(xs : [int], ys : [int]) : [(int, int)] =
+  if null(xs) then [] else pair_append(bind(car(xs), ys), cart_prod(cdr(xs), ys));
+
+bind(x : int, ys : [int]) : [(int, int)] =
+  if null(ys) then [] else cons((x, car(ys)), bind(x, cdr(ys)));
+
+-- Конкатенация списков пар
+pair_append(xs : [(int, int)], ys : [(int, int)]) : [(int, int)] =
+  if null(xs) then ys else cons(car(xs), pair_append(cdr(xs), ys));
+
+-- Расплющивание вложенного списка
+flat(xss : [[int]]) : [int] =
+  if null(xss) then [] else int_append(car(xss), flat(cdr(xss)));
+
+-- Конкатенация списков целых чисел
+int_append(xs : [int], ys : [int]) : [int] =
+  if null(xs) then ys else cons(car(xs), int_append(cdr(xs), ys));
+
+-- Сумма элементов списка
+sum(xs : [int]) : int = if null(xs) then 0 else car(xs) + sum(cdr(xs));
+
+-- Вычисление полинома по схеме Горнера
+polynom(x : int, coefs : [int]) : int =
+  if null(coefs) then 0 else polynom(x, cdr(coefs)) * x + car(coefs);
+
+-- Вычисление полинома x³+x²+x+1
+polynom1111(x : int) : int = polynom(x, [1, 1, 1, 1]);
+```
+
+#### Семантические проверки:
+
+* В программе не должно быть одноимённых функций.
+* У функции не должно быть одноимённых параметров.
+* Поддерживаются только следующие встроенные типы: `int`, `bool`, списки
+  и кортежи (длиной не меньше 2).
+* В вызовах функций, определённых пользователем, типы формальных и фактических
+  аргументов должны совпадать.
+* Функция `car` принимает аргумент типа `[T]` и возвращает значение типа `T`.
+* Функция `cdr` принимает аргумент типа `[T]` и возвращает значение типа `[T]`.
+* Функция `null` принимает аргумент типа `[T]` и возвращает значение типа
+  `bool`.
+* В условной операции типом условия может быть только `bool`, типы выражений
+  в обеих ветвях должны совпадать.
+* Не существует неявных приведений типа.

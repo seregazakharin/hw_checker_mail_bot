@@ -1,0 +1,242 @@
+{% extends "base.html" %}
+{% block title %}
+    {{ info.task_name }} — {{ info.student_surname }} {{ info.student_name }} {{ info.student_patronymic }}
+{% endblock %}
+{% block content %}
+<div class="screen-wrapper">
+    <div class="content-wrapper">
+        <header class="paper header">
+            <div class="header_menu">
+                <div class="header_menu-element">
+                    <a href="/teacher?semester={{ info.semester_id }}" class="link" accesskey="ь">
+                        Очеред<b>ь</b> посылок
+                    </a>
+                </div>
+                <div class="header_menu-element">
+                    <a href="/courses?semester_id={{ info.semester_id }}&course_id={{ info.course_id }}&group_id={{ info.group_id }}"
+                        class="link" accesskey="ц">
+                        Табли<b>ц</b>а курса
+                    </a>
+                </div>
+            </div>
+            <div class="header_right-menu">
+                <a href="/mail">
+                    <button class="button">
+                        Сообщения
+                    </button>
+                </a>
+            </div>
+            <div class="header_right-menu">
+                <a href="/logout">
+                    <button class="button">
+                        Выход
+                    </button>
+                </a>
+            </div>
+        </header>
+        <div class="paper content">
+            <div class="info_element">
+                Студ<u>е</u>нт:
+                {# Буква «е» в accesskey — кириллическая #}
+                <a href="/student?student_id={{ info.student_id }}&course_id={{ info.course_id }}" class="link" accesskey="е">
+                    {{ info.student_surname }} {{ info.student_name }} {{ info.student_patronymic }}</a>
+                <sup>{{ info.group_name }}</sup>
+            </div>
+            <div class="info_element">
+                За<u style="text-decoration-skip-ink: none">д</u>ача:
+                <a href="/submission?task_id={{ info.task_course_id }}&spectate={{ info.student_id }}&course_id={{ info.task_course_id }}"
+                    class="link" accesskey="д">
+                    {{ info.task_name }}
+                </a>
+            </div>
+            <div class="info_element">
+                Отправлено: {{ info.send_timestamp | format_timestamp }}
+            </div>
+            {% for system_msg in system_msgs %}
+            <div class="info_element">
+                {% if system_msg.draft %}
+                Черновик:
+                {% else %}
+                Системное сообщение:
+                {% endif %}
+                {% if system_msg.comment %} «{{ system_msg.comment }}»,{% endif %}
+                {{ system_msg.send_timestamp | format_timestamp }}
+                {% if system_msg.strdelta() %}(через {{ system_msg.strdelta() }}){% endif %}
+            </div>
+            {% endfor %}
+            <details class="info_element">
+                <summary accesskey="р">Прог<u>р</u>амма</summary>
+                <div>
+                    <div><b>Язык реализации:</b> {{ info.language_name }}</div>
+                    <div id="form-wrapper">
+                        <div class="test-result_code-block">
+                            <pre><code class="language-{{ info.language_name }}" >{{ info.content }}</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </details>
+            <details class="info_element">
+                <summary accesskey="к">Вывод с<u>к</u>рипта тестирования</summary>
+                <div id="form-wrapper">
+                    <div class="test-result_code-block">
+                        <pre><code class="language-plaintext">{{ info.output }}</code></pre>
+                    </div>
+                </div>
+            </details>
+            {% if info.attachments_path is not none %}
+            <details class="info_element">
+                <summary accesskey="ф">Прикреплённые <u>ф</u>айлы:</summary>
+                <ul>
+                    {% for attach in info | list_attaches %}
+                    <li>
+                        <a href="/attach/{{ info.attachments_path }}/{{ attach }}">{{ attach }}</a>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </details>
+            {% endif %}
+            {% if pictures | length > 0 %}
+            <details class="info_element">
+                <summary accesskey="к"><u>К</u>артинки:</summary>
+                <ul>
+                    {% for picture in pictures %}
+                    <li>
+                        <a href="/picture/{{ info.id }}/{{ picture.name }}">{{ picture.name }}</a>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </details>
+            {% endif %}
+            <details class="info_element">
+                <summary accesskey="п">
+                    Отчёт анти<u>п</u>лагиата&nbsp;&mdash;
+                    {{ info.plagcheck_status | format_plagcheck_status }}
+                </summary>
+                {% autoescape false %}
+                {{ info.plagcheck_report | format_report }}
+                {% endautoescape %}
+            </details>
+            {% if info.variant %}
+            <details class="info_element">
+                <summary accesskey="и">
+                    Индивидуальный вар<u>и</u>ант
+                </summary>
+                {% autoescape false %}
+                Вариант {{ info.cur_var }}<br>
+                {{ info.variant }}
+                {% endautoescape %}
+            </details>
+            {% endif %}
+            <form id="review-form" method="post">
+                <div class="info_element">
+                    <input type="radio" name="status" value="accept" id="status-accept" onchange="updateStatus(value)"
+                        accesskey="з" {% if info.status==3 %} checked {% endif %} />
+                    <label for="status-accept"><u>З</u>ачтено</label>
+                    <input type="radio" name="status" value="ban" id="status-ban" onchange="updateStatus(value)"
+                        accesskey="н" {% if info.status==4 %} checked {% endif %} />
+                    <label for="status-ban"><u>Н</u>е зачтено</label>
+                    <input type="radio" name="status" value="retest" id="status-retest" onchange="updateStatus(value)"
+                        accesskey="т" {% if info.status==0 %} checked {% endif %} />
+                    <label for="status-retest">Пере<u>т</u>естировать</label>
+                    <input type="radio" name="status" value="system" id="status-system" onchange="updateStatus(value)"
+                        accesskey="щ" {% if info.status==5 %} checked {% endif %} />
+                    <label for="status-system">Системное сооб<u>щ</u>ение</label>
+                </div>
+                <div class="info_element">
+                    Балл<u>ы</u> <input type="text" class="form_input form_number_input" value="{{ info.score }}"
+                        maxValue="{{ info.task_course_score }}" name="score" id="score-input" accesskey="ы" />
+                    ({% if info.min_score %}минимум {{info.min_score}}, {% endif %}максимум {{ info.task_course_score }})
+                </div>
+                <div class="info_element">
+                    <input type="checkbox" name="plag" id="plag" accesskey="л" {% if info.plagiarism %} checked {% endif %}>
+                    <label for="plag">П<u>л</u>агиат</label>
+                    <input type="checkbox" name="block" id="block" accesskey="б" {% if blocked %} checked {% endif %}>
+                    <label for="block">За<u>б</u>локировать</label>
+                    {% if info.variant %}
+                    <input type="checkbox" name="reset" id="reset" accesskey="в">
+                    <label for="reset">Сбросить <u>в</u>ариант</label>
+                    {% endif %}
+                </div>
+                <div id="comment-wrapper">
+                    <div>
+                        Комментари<u>й</u>
+                    </div>
+                    <textarea name="comment" rows="10" cols="80" accesskey="й"
+                        class="form_input form_text-input">{% if info.comment is not none %}{{ info.comment }}{% endif %}</textarea>
+                    <div class="form_code-submit-wrapper">
+                        {# Буква «о» в accesskey — кириллическая #}
+                        <input type="button" id="review-form-submit" accesskey="о" value="Оценить (Alt-О)"
+                            class="button" />
+                    </div>
+                </div>
+            </form>
+            <hr/>
+            {% for submission in subs %}
+            <details class="test-result_details"{% if submission.comment %} open{% endif %}>
+                <summary>
+                    {% if info.id == submission.id %}<b>{% endif %}
+                    Попытка {{ submission.send_timestamp | format_timestamp }}.
+                    {{ (submission.status, submission.draft) | format_submission_status }}.
+                    {% if info.id == submission.id %}
+                    </b>
+                    {% else %}
+                    <a href="/submission?submission_id={{ submission.id }}" class="link">Перейти →</a>
+                    {% endif %}
+                </summary>
+                <div class="test-result_wrapper">
+                    <p class="test-result_paragraph"><b>Язык реализации:</b> {{ submission.language_name }}</p>
+                    {% if submission.plagcheck_status is not none and (not st or submission.status != 2) %}
+                    <p class="test-result_paragraph"><b>Антиплагиат:</b> {{ submission.plagcheck_status |
+                        format_plagcheck_status }}{% if submission.plagiarism %}<sup>©</sup>{% endif %}
+                    </p>
+                    {% endif %}
+                    {% if submission.comment is not none %}
+                    <p class="test-result_paragraph"><b>Комментарий преподавателя:</b> {{ submission.comment }}</p>
+                    {% endif %}
+                    <details class="test-result_paragraph">
+                        <summary>Код решения</summary>
+                        <div id="form-wrapper">
+                            <div class="test-result_code-block">
+                                <pre><code class="{{ submission.language_name | get_language_class }}" copyButtonId="copyCode{{ submission.id }}">{{ submission.content }}</code></pre>
+                            </div>
+                            <div class="form_code-submit-wrapper">
+                                <input type="button" class="button" value="Скопировать"
+                                    id="copyCode{{ submission.id }}" />
+                            </div>
+                        </div>
+                    </details>
+                    {% if submission.output is not none %}
+                    <details class="test-result_paragraph">
+                        <summary>Результаты тестирования</summary>
+                        <div id="form-wrapper">
+                            <div class="test-result_code-block">
+                                <pre><code class="language-plaintext" copyButtonId="copyResult{{ submission.id }}">{{ submission.output }}</code></pre>
+                            </div>
+                            <div class="form_code-submit-wrapper">
+                                <input type="button" class="button" value="Скопировать"
+                                    id="copyResult{{ submission.id }}" />
+                            </div>
+                            {% if submission.attachments_path is not none %}
+                            <p>Прикреплённые файлы:</p>
+                            <ul>
+                                {% for attach in submission | list_attaches %}
+                                <li>
+                                    <a href="/attach/{{ submission.attachments_path }}/{{ attach }}">{{ attach }}</a>
+                                </li>
+                                {% endfor %}
+                            </ul>
+                            {% endif %}
+                        </div>
+                    </details>
+                    {% endif %}
+                </div>
+            </details>
+            {% endfor %}
+        </div>
+        {% include 'footer.html' %}
+    </div>
+</div>
+<script src="/static/teacher_submission.js" defer></script>
+<script src="static/rules.js" defer></script>
+<script src="/static/highlight_static.js" defer></script>
+{% endblock %}

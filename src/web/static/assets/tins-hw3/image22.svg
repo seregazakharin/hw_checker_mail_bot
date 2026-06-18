@@ -1,0 +1,33 @@
+<?xml version="1.0" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 20001102//EN"
+"http://www.w3.org/TR/2000/CR-SVG-20001102/DTD/svg-20001102.dtd">
+<svg xmlns="http://www.w3.org/2000/svg" width="768" height="260"
+	xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd">
+<desc>wmf2svg</desc>
+<line x1="24.109364" y1="3.636363" x2="24.109364" y2="256.363647" 
+	style="stroke-width:6.747250; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:none; stroke:black" />
+<line x1="3.110885" y1="3.636363" x2="3.110885" y2="256.363647" 
+	style="stroke-width:6.747250; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:none; stroke:black" />
+<line x1="504.741241" y1="3.636363" x2="504.741241" y2="256.363647" 
+	style="stroke-width:6.747250; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:none; stroke:black" />
+<line x1="483.742737" y1="3.636363" x2="483.742737" y2="256.363647" 
+	style="stroke-width:6.747250; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:none; stroke:black" />
+<text x="0" y="0" style="font-family:Times; font-style:normal; font-weight:normal; font-size:101.818184; fill:black" transform="matrix(1.000000 -0.000000 0.000000 1.000000 724.447571 217.272720)"
+	>1</text>
+<text x="0" y="0" style="font-family:Times; font-style:normal; font-weight:normal; font-size:174.545456; fill:black" transform="matrix(1.000000 -0.000000 0.000000 1.000000 424.247070 173.636368)"
+	>)</text>
+<text x="0" y="0" style="font-family:Times; font-style:normal; font-weight:normal; font-size:174.545456; fill:black" transform="matrix(1.000000 -0.000000 0.000000 1.000000 216.595428 173.636368)"
+	>(</text>
+<text x="0" y="0" style="font-family:Symbol; font-style:normal; font-weight:normal; font-size:174.545456; fill:black" transform="matrix(1.000000 -0.000000 0.000000 1.000000 652.119446 173.636368)"
+	>e</text>
+<text x="0" y="0" style="font-family:Symbol; font-style:normal; font-weight:normal; font-size:174.545456; fill:black" transform="matrix(1.000000 -0.000000 0.000000 1.000000 542.849609 173.636368)"
+	>&lt;</text>
+<text x="0" y="0" style="font-family:Symbol; font-style:normal; font-weight:normal; font-size:174.545456; fill:black" transform="matrix(1.000000 -0.000000 0.000000 1.000000 33.442020 173.636368)"
+	>Ñ</text>
+<text x="0" y="0" style="font-family:Times; font-style:italic; font-weight:normal; font-size:101.818184; fill:black" transform="matrix(1.000000 -0.000000 0.000000 1.000000 358.529602 95.454544)"
+	>k</text>
+<text x="0" y="0" style="font-family:Times; font-style:italic; font-weight:normal; font-size:174.545456; fill:black" transform="matrix(1.000000 -0.000000 0.000000 1.000000 279.979736 173.636368)"
+	>x</text>
+<text x="0" y="0" style="font-family:Times; font-style:italic; font-weight:normal; font-size:174.545456; fill:black" transform="matrix(1.000000 -0.000000 0.000000 1.000000 139.601013 173.636368)"
+	>f</text>
+</svg>

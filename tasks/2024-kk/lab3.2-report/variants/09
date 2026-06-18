@@ -1,0 +1,37 @@
+Подмножество Рефала-5
+
+```
+/* Декартово произведение */
+CartProd {
+  (t.X e.X) (e.Y) = <CartProd-Bind t.X e.Y> <CartProd (e.X) (e.Y)>;
+  (/* пусто */) (e.Y) = /* пусто */;
+}
+
+CartProd-Bind {
+  t.X t.Y e.Y = (t.X t.Y) <CartProd-Bind t.X e.Y>;
+  t.X /* пусто */ = /* пусто */;
+}
+
+/*
+  Прибавление 1 к строковой записи числа:
+  123 → 124, 99 → 100, 007 → 008
+*/
+Inc {
+  e.Prefix s.Last, '0123456789' : e.1 s.Last s.Next e.2 = e.Prefix s.Next;
+  e.Prefix '9' = <Inc e.Prefix> '0';
+  /* пусто */ = '1';
+}
+
+/* Функция возвращает уникальные идентификаторы с заданным префиксом */
+NextId {
+  e.prefix
+    , <Dg counter>
+    : {
+        s.n = e.prefix <Symb s.n> <Br counter '=' <Add 1 s.n>>;
+        /* пусто */ = <Br counter '=' 0> <NextId e.prefix>;
+      };
+}
+```
+
+Лучше следовать стилю оформления, реализованному в библиотеке
+[R5FW-Plainer](https://github.com/Mazdaywik/refal-5-framework/blob/master/lib/R5FW-Plainer.ref).

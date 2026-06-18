@@ -1,0 +1,32 @@
+1. Поддержка процедур — функций без возвращаемого значения:
+   ```
+   t.Definition ::= …
+     | (procedure s.Name (s.Name*) t.LocalVars? e.Code)
+   t.Statement ::= …
+     | (pcall t.Expr t.Expr*)
+     | (preturn)
+   ```
+
+2. Функции с переменным числом параметров (variadic functions):
+
+   ```
+   t.Definition ::= …
+     | (vfunction s.Name (s.Name+) t.LocalVars? e.Code)
+   t.Statement ::= …
+     | (vcall t.Expr t.Expr+)
+     | (vreturn t.Expr)
+   t.Expr ::= …
+     | (vcall t.Expr t.Expr+)
+   ```
+
+   В отличие от обычных функций, параметры со стека удаляет не вызываемый
+   код, а вызывающий.
+
+3. Оптимизация хвостовой рекурсии:
+
+   ```
+   t.Statement ::= …
+     | (return-tail-call t.Expr t.Expr*)
+   ```
+   Семантически эквивалентно `(return (call t.Func e.Args))`, но новый фрейм
+   стека не создаёт.

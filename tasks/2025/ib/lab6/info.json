@@ -1,0 +1,9 @@
+{
+  "languages": [
+    "Markdown"
+  ],
+  "enable_drafts": true,
+  "type": "lab",
+  "title": "6. Основы синтаксического и лексического анализа",
+  "variant": "random"
+}

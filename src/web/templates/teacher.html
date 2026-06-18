@@ -1,0 +1,248 @@
+{% extends "base.html" %}
+{% block title %}
+Очередь — {{ subs_count }}
+{% endblock %}
+{% block content %}
+<div class="screen-wrapper">
+    <div class="content-wrapper">
+        <header class="paper header">
+            <div class="header_menu">
+                <div class="header_menu-element">
+                    <b>Очередь посылок</b>
+                </div>
+                {% for courseid, course in info[sem_id].courses.items() %}
+                <div class="header_menu-element">
+                    <a href="/courses?semester_id={{ sem_id }}&course_id={{ courseid }}" class="link">
+                        {{ course.name }}
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="header_right-menu">
+                <a href="/mail">
+                    <button class="button">
+                        Сообщения
+                    </button>
+                </a>
+            </div>
+            <div class="header_right-menu">
+                <a href="/logout">
+                    <button class="button">
+                        Выход
+                    </button>
+                </a>
+            </div>
+        </header>
+        <div class="paper content">
+            Пользователь: {{ teacher.surname }}  {{ teacher.name }}  {{ teacher.patronymic }}
+            <div class="filters_wrapper">
+                <details class="filters">
+                    <summary accesskey="ф">
+                        <u>Ф</u>ильтры ({{ subs_count }})
+                    </summary>
+                    <form id="filters">
+                        <table>
+                            <tbody>
+                                <tr>
+                                    <td class="filters_cell_name">
+                                        <u>З</u>адача
+                                    </td>
+                                    <td class="filters_cell">
+                                        <input type="text" name="task" class="form_input" placeholder="polynom.c"
+                                            value="{{ args.get("task", "") }}" accesskey="з"/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="filters_cell_name">
+                                        Сту<u style="text-decoration-skip-ink: none">д</u>ент
+                                    </td>
+                                    <td class="filters_cell">
+                                        <input type="text" name="student" class="form_input"
+                                            placeholder="Иванов Иван Иванович"
+                                            value="{{ args.get("student", "") }}" accesskey="д" />
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="filters_cell_name">
+                                        <u>К</u>урс
+                                    </td>
+                                    <td class="filters_cell">
+                                        <select name="course" accesskey="к">
+                                            <option value="all" {{ selected_course.get("all", "") }}>Все</option>
+                                            {% for courseid, course in info[sem_id].courses.items() %}
+                                            <option value="{{ courseid }}" {{ selected_course.get(courseid, "") }}>{{ course.name }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="filters_cell_name">
+                                        Ста<u>т</u>ус
+                                    </td>
+                                    <td class="filters_cell">
+                                        <select name="status" accesskey="т">
+                                            <option value="passed" {{ selected_status.get("passed", "") }}>Прошли тесты</option>
+                                            <option value="all" {{ selected_status.get("all", "") }}>Все</option>
+                                            <option value="failed" {{ selected_status.get("failed", "") }}>Не прошли тесты</option>
+                                            <option value="accepted" {{ selected_status.get("accepted", "") }}>Зачтено</option>
+                                            <option value="banned" {{ selected_status.get("banned", "") }}>Не зачтено</option>
+                                            <option value="new" {{ selected_status.get("new", "") }}>Тестируются</option>
+                                            <option value="ignored" {{ selected_status.get("ignored", "") }}>Системные сообщения</option>
+                                        </select>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="filters_cell_name">
+                                        Дата/время
+                                    </td>
+                                    <td class="filters_cell">
+                                        <u>с</u>
+                                        {# Буква «с» в accesskey — кириллическая #}
+                                        <input name="date_from" type="date" class="form_input" value="{{ args.get("date_from", "") }}"
+                                            accesskey="с"/>
+                                        <input name="time_from" type="time" class="form_input" value="{{ args.get("time_from", "") }}" />
+                                        <u>п</u>о
+                                        <input name="date_to" type="date" class="form_input" value="{{ args.get("date_to", "") }}"
+                                            accesskey="п"/>
+                                        <input name="time_to" type="time" class="form_input" value="{{ args.get("time_to", "") }}" />
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="filters_cell_name">
+                                        Антиплагиат
+                                    </td>
+                                    <td class="filters_cell">
+                                        <input type="checkbox" name="plag_check_any" id="plag" accesskey="н"
+                                            {% if plag_check_any %} checked {% endif %}>
+                                        <label for="plag">Показывать <u>н</u>епроверенные тоже</label>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="filters_cell_name">
+                                        Черновик
+                                    </td>
+                                    <td class="filters_cell">
+                                        <input type="radio" name="draft" value="true" id="draft-true" accesskey="1"
+                                            {% if args.get("draft", "none") == "true" %} checked {% endif %} />
+                                        <label for="draft-true">Да<u>¹</u></label>
+                                        <input type="radio" name="draft" value="false" id="draft-false" accesskey="2"
+                                            {% if args.get("draft", "none") == "false" %} checked {% endif %} />
+                                        <label for="draft-false">Нет<u>²</u></label>
+                                        <input type="radio" name="draft" value="none" id="draft-none" accesskey="3"
+                                            {% if args.get("draft", "none") not in ("true", "false") %}
+                                            checked
+                                            {% endif %} />
+                                        <label for="draft-false">Не&nbsp;важно<u>³</u></label>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="filters_cell_name">
+                                        Готовые
+                                    </td>
+                                    <td class="filters_cell">
+                                        <a href="{{ url_for( "teacher", status="all", date_from=today, plag_check_any="on", semester=sem_id) }}"
+                                           accesskey="ё">вс<b>ё</b> за&nbsp;сегодня</a>,
+                                        <a href="{{ url_for("teacher", semester=sem_id) }}" accesskey="ч">по&nbsp;умол<b>ч</b>анию</a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div class="form_button-wrapper">
+                            <input type="button" value="Сбросить" class="button" id="filters-reset" />
+                        </div>
+                        <input type="hidden" name="semester" value="{{ sem_id }}" />
+                        <div class="form_button-wrapper">
+                            <input type="submit" value="Применить (Alt-М)" class="button" accesskey="м" />
+                        </div>
+                    </form>
+                </details>
+                <div>
+                    Семестр
+                    <select name="semester" id="semester-select">
+                        {% for cur_sem_id, cur_sem in info.items() %}
+                        <option value="{{ cur_sem_id }}" {% if cur_sem_id==sem_id %}selected{% endif %}>{{ cur_sem.name
+                            }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <table class="tasks_table">
+                <thead>
+                    <tr>
+                        <th class="tasks_table-cell">
+                            Задача
+                        </th>
+                        <th class="tasks_table-cell">
+                            Дата/время отправки
+                        </th>
+                        <th class="tasks_table-cell">
+                            Студент
+                        </th>
+                        <th class="tasks_table-cell">
+                            Курс
+                        </th>
+                        <th class="tasks_table-cell">
+                            Плагиат
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for submission in subs %}
+                    <tr>
+                        <td class="tasks_table-cell_border">
+                            <a href="/submission?submission_id={{ submission.id }}" class="link_cell">
+                                <div class="tasks_table-cell_padding">
+                                    {{submission.task_course_task_name}}
+                                </div>
+                            </a>
+                        </td>
+                        <td class="tasks_table-cell_border">
+                            <a href="/submission?submission_id={{ submission.id }}" class="link_cell">
+                                <div class="tasks_table-cell_padding">
+                                    {{ submission.send_timestamp | format_timestamp }}
+                                </div>
+                            </a>
+                        </td>
+                        <td class="tasks_table-cell_border">
+                            <a href="/submission?submission_id={{ submission.id }}" class="link_cell">
+                                <div class="tasks_table-cell_padding">
+                                    {{submission.student_surname}}
+                                    {{submission.student_name}}
+                                    {{submission.student_patronymic}}
+                                    <sup>{{submission.student_group}}</sup>
+                                </div>
+                            </a>
+                        </td>
+                        <td class="tasks_table-cell_border">
+                            <a href="/submission?submission_id={{ submission.id }}" class="link_cell">
+                                <div class="tasks_table-cell_padding">
+                                    {{submission.course_name}}
+                                </div>
+                            </a>
+                        </td>
+                        <td class="tasks_table-cell_border">
+                            <a href="/submission?submission_id={{ submission.id }}" class="link_cell">
+                                <div class="tasks_table-cell_padding_center
+                                            {{ submission.status_and_plag() | get_submission_color_class }}">
+                                    {% if submission.plagcheck_status is not none %}
+                                    {{ submission.plagcheck_status | format_plagcheck_status_short }}
+                                    {% elif submission.status == SubmissionStatus.IGNORED %}
+                                    Сист. сообщ.
+                                    {% else %}
+                                    Нет
+                                    {% endif %}
+                                    {% if submission.plagiarism %}<sup>©</sup>{% endif %}
+                                </div>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include "footer.html" %}
+    </div>
+</div>
+<script src="/static/teacher.js" defer></script>
+{% endblock %}

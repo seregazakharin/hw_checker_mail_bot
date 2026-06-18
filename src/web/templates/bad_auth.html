@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}
+    Ошибка авторизации — Сервер поддержки учебного процесса
+{% endblock %}
+{% block content %}
+<div class="login_wrapper">
+    <div class="paper">
+        <h1 class="form_field-wrapper">Ошибка авторизации</h1>
+        <div>
+            На&nbsp;сервере <tt>hw.iu9.bmstu.ru</tt> учётная запись пользователя
+            <tt>{{ login }}</tt> отсутствует или заблокирована.
+        </div>
+        <div><a href="{{ url_for("login") }}">Попробовать войти снова</a></div>
+    </div>
+</div>
+{% endblock %}

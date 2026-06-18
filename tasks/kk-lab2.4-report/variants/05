@@ -1,0 +1,19 @@
+```
+<!-- должны быть объявлены -->
+tokens <plus>, <minus>,
+       <star>, <slash>,
+       <lparen>, <rparen>, <n>.
+<E> is <T> repeat(
+             alt(<plus>, <minus>)
+             <T>
+           ).
+<T> is <F> repeat(
+             alt(<star>, <slash>)
+             <F>
+           ).
+<F> is alt(
+         <n>,
+         <minus> <F>,
+         <lparen> <E> <rparen>
+       ).
+```

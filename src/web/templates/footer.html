@@ -1,0 +1,39 @@
+<footer class="paper footer">
+    {% if is_birtdate() %}
+    <p>&#127881; С&nbsp;днём рождения!</p>
+    {% else %}
+    <p>Web-интерфейс разработан студентами кафедры</p>
+    {% endif %}
+    {% if cpu_info %}
+    {# Костыль для однократного вызова функции #}
+    {% for cpu_info in [cpu_info()] %}
+    <table>
+        <tr>{% for cpu, percent in cpu_info %}<td>{{ cpu }}</td>{% endfor %}</tr>
+        <tr>{% for cpu, percent in cpu_info %}<td>{{ percent * 100 // 0.1 / 10 }}&nbsp;%</td>{% endfor %}</tr>
+    </table>
+    {% endfor %}
+    {% endif %}
+    <fieldset class="toggle-group" id="colorScheme">
+        <label>
+            <input
+            type="radio"
+            name="color-scheme"
+            id="color-scheme-light"
+            value="0"
+            data-sr
+            />
+            {{ '\N{SUN WITH FACE} '}}
+        </label>
+        <label>
+            <input
+            type="radio"
+            name="color-scheme"
+            id="color-scheme-dark"
+            value="1"
+            data-sr
+            />
+            {{ '\N{FIRST QUARTER MOON WITH FACE}' }}
+        </label>
+    </fieldset>
+</footer>
+<script src="/static/theme.js"></script>

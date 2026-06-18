@@ -1,0 +1,16 @@
+```
+# ключевые слова
+# начинаются с кавычки
+
+E -> T 'repeat
+         'group "+" 'or "-" 'end T
+       'end
+     'end
+T -> F 'repeat
+         'group "*" 'or "/" 'end F
+       'end
+     'end
+F -> "n" 'or
+     "-" F 'or
+     "(" E ")" 'end
+```

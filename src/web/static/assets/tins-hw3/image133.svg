@@ -1,0 +1,25 @@
+<?xml version="1.0" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 20001102//EN"
+"http://www.w3.org/TR/2000/CR-SVG-20001102/DTD/svg-20001102.dtd">
+<svg xmlns="http://www.w3.org/2000/svg" width="768" height="487"
+	xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd">
+<desc>wmf2svg</desc>
+<line x1="525.368164" y1="245.035599" x2="763.989563" y2="245.035599" 
+	style="stroke-width:7.998978; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:none; stroke:black" />
+<text x="0" y="0" style="font-family:Times; font-style:normal; font-weight:normal; font-size:191.449631; fill:black" transform="matrix(1.000000 -0.000000 0.000000 1.000000 598.057495 442.966583)"
+	>2</text>
+<text x="0" y="0" style="font-family:Times; font-style:normal; font-weight:normal; font-size:111.678955; fill:black" transform="matrix(1.000000 -0.000000 0.000000 1.000000 259.676239 207.144516)"
+	>1</text>
+<text x="0" y="0" style="font-family:Times; font-style:italic; font-weight:normal; font-size:111.678955; fill:black" transform="matrix(1.000000 -0.000000 0.000000 1.000000 673.754578 85.992790)"
+	>k</text>
+<text x="0" y="0" style="font-family:Times; font-style:italic; font-weight:normal; font-size:111.678955; fill:black" transform="matrix(1.000000 -0.000000 0.000000 1.000000 132.344666 207.144516)"
+	>k</text>
+<text x="0" y="0" style="font-family:Symbol; font-style:normal; font-weight:normal; font-size:191.449631; fill:black" transform="matrix(1.000000 -0.000000 0.000000 1.000000 541.409973 171.746277)"
+	>m</text>
+<text x="0" y="0" style="font-family:Symbol; font-style:normal; font-weight:normal; font-size:191.449631; fill:black" transform="matrix(1.000000 -0.000000 0.000000 1.000000 0.000000 292.898010)"
+	>m</text>
+<text x="0" y="0" style="font-family:Symbol; font-style:normal; font-weight:normal; font-size:191.449631; fill:black" transform="matrix(1.000000 -0.000000 0.000000 1.000000 372.470001 292.898010)"
+	>=</text>
+<text x="0" y="0" style="font-family:Symbol; font-style:normal; font-weight:normal; font-size:111.678955; fill:black" transform="matrix(1.000000 -0.000000 0.000000 1.000000 199.018280 207.144516)"
+	>+</text>
+</svg>

@@ -1,0 +1,9 @@
+{
+  "languages": [
+    "Markdown"
+  ],
+  "type": "lab",
+  "enable_drafts": true,
+  "title": "3. Компиляция объектно-ориентированного языка",
+  "variant": "random"
+}

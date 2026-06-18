@@ -1,0 +1,28 @@
+<html>
+
+<head>
+    <title>{% block title %}Сервер поддержки учебного процесса{% endblock %}</title>
+    <link rel="stylesheet" href="/static/index.css">
+    <script src="/static/tex/polyfill.min-es6.js"></script>
+    <script type="text/javascript" id="MathJax-script" async="true"
+            src="/static/tex/tex-chtml.js">
+    </script>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']]
+            }
+        };
+
+    </script>
+    <meta charset="UTF-8">
+    {% block meta %}{% endblock %}
+</head>
+
+<body>
+    {# для plag_report.py #}
+    <a name="top"></a>
+    {% block content %}{% endblock %}
+</body>
+
+</html>

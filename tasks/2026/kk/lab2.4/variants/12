@@ -1,0 +1,74 @@
+Подмножество SQL, включающее операторы `CREATE TABLE` и `SELECT`.
+
+Должны поддерживаться конструкции, присутствующие в примере ниже:
+
+```sql
+CREATE TABLE language (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL UNIQUE
+);
+
+CREATE TABLE task (
+    name TEXT NOT NULL PRIMARY KEY,
+    description TEXT NOT NULL,
+    enabled INTEGER NOT NULL CHECK (enabled = 0 OR enabled = 1),
+    variant_mode TEXT,
+    type TEXT DEFAULT "homework" CHECK (
+        type IN ("homework", "lab", "seminar", "rk")
+    ),
+    same TEXT,
+    title TEXT NOT NULL UNIQUE,
+    attach_pics INTEGER NOT NULL DEFAULT 0 CHECK(attach_pics IN (0, 1))
+) STRICT;
+
+CREATE TABLE task_language (
+    task_name TEXT NOT NULL,
+    language_id INTEGER NOT NULL,
+    FOREIGN KEY (task_name) REFERENCES task(name),
+    FOREIGN KEY (language_id) REFERENCES language(id),
+    PRIMARY KEY (task_name, language_id)
+);
+
+SELECT
+    submission.*,
+    student.surname,
+    student.name,
+    language.name,
+    task_course.task_name
+FROM
+    submission
+    JOIN student ON submission.student_id = student.mark_book_id
+    LEFT JOIN language ON submission.language_id = language.id
+    JOIN task_course ON submission.task_course_id = task_course.id
+WHERE
+    status = 0 AND NOT (student.name = 'John' OR student.name = 'Иван')
+GROUP BY
+    student.surname
+ORDER BY
+    submission.send_timestamp DESC;
+
+SELECT
+    sp.name,
+    sp.content_type,
+    ap.picture
+FROM
+    submission_picture AS sp
+    JOIN attached_picture AS ap ON sp.hash = ap.hash
+WHERE
+    sp.submission_id = 100500;
+
+SELECT
+    "group".id / (semester.id + 666),
+    "group".name + ':' + semester.name,
+    "group".eu_uuid,
+    semester.active
+FROM
+    "group"
+JOIN
+    semester ON "group".semester_id = semester.id
+WHERE
+    "group".eu_uuid = '46347f8e-f423-4792-8338-fa9d98bba80f'
+    AND semester."order" = (SELECT MAX("order") FROM semester)
+```
+
+Ключевые слова и идентификаторы не чувствительны к регистру.

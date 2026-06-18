@@ -1,0 +1,17 @@
+Регулярное выражение описано следующим абстрактным синтаксисом:
+
+```
+RegEx → ∅ | ε | SYMBOL | RegEx ⋃ RegEx | RegEx · RegEx | RegEx*
+```
+
+Здесь `∅` — пустое множество, `⋃` — объединение, `·` — конкатенация.
+
+Требуется написать функцию `simplify : RegEx[T] => RegEx[T]`, упрощающую
+регулярное выражение:
+
+* $r \emptyset = \emptyset r = \emptyset$
+* $r \cup \emptyset = \emptyset \cup r = r$
+* $r \varepsilon = \varepsilon r = r$
+* $\varepsilon^* = \emptyset^* = \varepsilon$
+
+Параметр `T` — тип символов алфавита.

@@ -1,0 +1,8 @@
+digraph {
+  rankdir=LR
+  fictive [style=invis]
+  mealy [label="Автомат\nМили", shape=rect, style=rounded]
+  dfa [label="Распознающий\nавтомат", shape=rect, style=rounded]
+  fictive -> mealy [label="X"]
+  mealy -> dfa [label="Y"]
+}

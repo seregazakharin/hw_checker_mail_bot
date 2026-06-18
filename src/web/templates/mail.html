@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}
+Сообщения
+{% endblock %}
+{% block content %}
+<script>
+    function setPrev(mID, mReceiver, mTask) {
+        prev = document.getElementById("prev");
+        prev.value = mID;
+        alrt = document.getElementById("prev_alert");
+        alrt.innerHTML = ("Сообщение будет связано с сообщением " + mID);
+
+        const receiverSelect = document.getElementsByName("reciever")[0];
+
+        receiverSelect.value = mReceiver;
+
+        const taskSelect = document.getElementsByName("task_ref")[0];
+
+        taskSelect.value = mTask;
+    };
+
+    function showMessages(login, id) {
+
+        // show messages from selected user
+        document.querySelectorAll('.message').forEach(el => el.style.display = 'none');
+        document.querySelectorAll(`.message[data-sender="${login}"], .message[data-receiver="${login}"]`).forEach(el => el.style.display = 'block');
+        document.getElementById('messagesList').style.display = 'block';
+
+        // set receiver in select
+        const receiverSelect = document.getElementsByName("reciever")[0];
+        receiverSelect.value = id;
+    };
+
+    function showAllMessages() {
+        document.querySelectorAll(`.message`).forEach(el => el.style.display = 'block');
+        document.getElementById('messagesList').style.display = 'block';
+    };
+
+    function toggleActiveStudents() {
+      document.querySelectorAll(`.receiver[data-active="0"]`).forEach(el => {
+          const display = el.style.display == 'none' ?  'block' : 'none';
+          el.style.display = display;
+          document.querySelectorAll(`.message[data-sender="${el.dataset.id}"],
+              .message[data-receiver="${el.dataset.id}"]`).forEach(el =>
+          el.style.display = display);
+      });
+
+    }
+</script>
+<div class="screen-wrapper">
+    <div class="content-wrapper">
+        <header class="paper header">
+            <div class="header_menu">
+                <div class="header_menu-element">
+                    <a href="/student" class="link">
+                        Назад
+                    </a>
+                </div>
+            </div>
+            <div class="header_right-menu">
+                <a href="/logout">
+                    <button class="button">
+                        Выход
+                    </button>
+                </a>
+            </div>
+        </header>
+        <br>
+        <br>
+        <div class="container">
+            <div class="receivers-list">
+                <button class="show-all-button" onclick="showAllMessages()">Показать все сообщения</button>
+                {% for r in recievers %}
+                <div class="receiver" onclick="showMessages('{{ r.login }}', '{{
+                                      ids[r.login] }}')"
+                                      {% if is_teacher %}
+                                      data-id="{{ r.login }}"
+                                      data-active="{{r.enabled and
+                                      r.semester_active}}"
+                                      {% endif %}
+                                      >
+                    {{ r.surname }} {{ r.name }} {{ r.patronymic }} - {{r.course }} {{r.group }}
+                </div>
+                {% endfor %}
+            </div>
+            <div class="messages-list" id="messagesList" style="display: block;">
+                {% for m in messages %}
+                <div class="message" data-sender="{{ m.sender }}" data-receiver="{{ m.reciever }}" style="display: block;">
+                    #{{ m.id }} - {% if person[m.reciever] %} 📤 {{ person[m.reciever ] }} {% else %} 📥 {{
+                        person[m.sender] }} {% endif %} - {{ m.sent }}<br>
+                        {% if m.prev_id != -1 %} Ответ на #{{ m.prev_id }} {% endif %}
+                        ({{ m.task }})<br>
+                        {{ m.content }}<br>
+                    <button onclick="setPrev('{{ m.id }}', '{{ ids[m.sender] }}', '{{ m.task }}');" {% if (m.sender not in ids) %} hidden {% endif %}>
+                        Ответить
+                    </button>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% if is_teacher %}
+        <div>
+            <input type="checkbox" checked onchange="toggleActiveStudents()">
+            <label>
+                Показывать неактивных студентов
+            </label>
+        </div>
+        {% endif %}
+        <br>
+        <br>
+        <div>
+            <form method="post" id="submit-form">
+                <label for="reciever">Выберите получателя</label>
+                <select name="reciever">
+                    {% for r in recievers %}
+                    <option value="{{ ids[r.login] }}">{{ r.surname }} {{ r.name }} {{ r.patronymic }} - {{ r.course }}
+                        {{ r.group }}</option>
+                    {% endfor %}
+                </select><br>
+                <label for="task_ref">Выберите задание</label>
+                <select name="task_ref">
+                    <option value="General">General</option>
+                    {% for t in tasks %}
+                    <option value="{{ t[0] }}">{{ t[0] }}</option>
+                    {% endfor %}
+                </select>
+                <br>
+                <div id="prev_alert"></div>
+                <textarea name="content" value="" class="message_content_input" placeholder="Напишите сообщение..."></textarea>
+                <input id="prev" name="prev" value="-1" hidden />
+                <div>Длина сообщения ограничена 1000&nbsp;знаками.</div>
+                <br>
+                <div class="form_button-wrapper">
+                    <input id="submit-button" type="submit" class="button" value='Отправить' />
+                </div>
+            </form>
+        </div>
+        {% include 'footer.html' %}
+    </div>
+</div>
+
+{% endblock %}

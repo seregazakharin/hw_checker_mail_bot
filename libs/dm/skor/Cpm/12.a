@@ -1,0 +1,6 @@
+digraph {
+  A [label = "A(10)", color = blue]
+  B [label = "B(20)", color = blue]
+  A -> B [color = blue]
+  B -> A [color = blue]
+}

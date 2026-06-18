@@ -1,0 +1,22 @@
+digraph {
+  A [label = "A(5)"]
+  B [label = "B(10)", color = red]
+  C [label = "C(15)", color = red]
+  D [label = "D(10)", color = red]
+  E [label = "E(15)", color = red]
+  F [label = "F(10)", color = red]
+  G [label = "G(10)"]
+  H [label = "H(5)"]
+  A -> B
+  A -> F
+  B -> C [color = red]
+  B -> G
+  C -> D [color = red]
+  C -> H
+  E -> B [color = red]
+  E -> F [color = red]
+  F -> C [color = red]
+  F -> G
+  G -> D
+  G -> H
+}

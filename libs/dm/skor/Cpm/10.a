@@ -1,0 +1,17 @@
+digraph {
+  A [label = "A(15)", color = red]
+  B [label = "B(15)", color = red]
+  C [label = "C(15)", color = red]
+  D [label = "D(5)", color = red]
+  E [label = "E(15)", color = red]
+  F [label = "F(25)", color = red]
+  H [label = "H(5)"]
+  I [label = "I(5)"]
+  J [label = "J(5)"]
+  A -> B [color = red]
+  B -> C [color = red]
+  D -> E [color = red]
+  E -> F [color = red]
+  H -> I
+  I -> J
+}

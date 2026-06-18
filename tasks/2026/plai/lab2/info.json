@@ -1,0 +1,9 @@
+{
+  "languages": [
+    "Markdown"
+  ],
+  "type": "lab",
+  "enable_drafts": true,
+  "title": "2. Компиляция базового императивного языка",
+  "variant": "random"
+}

@@ -1,0 +1,9 @@
+{
+  "languages": [
+    "Markdown"
+  ],
+  "type": "lab",
+  "enable_drafts": true,
+  "title": "2. Символьные вычисления и\u00A0метапрограммирование на\u00A0языках семейства Лисп",
+  "variant": "random"
+}

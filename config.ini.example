@@ -1,0 +1,26 @@
+[smtp]
+server=mail.bmstu.ru
+port=465
+login=...@bmstu.ru
+password=...
+max_letters=60
+
+[imap]
+sent_folder=Sent Items
+server=mail.bmstu.ru
+port=993
+login=...@bmstu.ru
+password=...
+
+[common]
+robot = Робот-проверяльщик <...@...>
+accept_domain = student.bmstu.ru
+students_list = students.csv
+teacher = ... <...@...>
+semester = 2021o
+dest_mail_folder = Преподавание/ДЗ АиСД ОИ 2021
+send_timeout=40
+
+[QR]
+dest_mail_folder = Преподавание/QR-коды 2021
+save_attach_folder = /mnt/d/...

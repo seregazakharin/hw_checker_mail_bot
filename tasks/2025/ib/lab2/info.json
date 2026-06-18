@@ -1,0 +1,9 @@
+{
+  "languages": [
+    "Markdown"
+  ],
+  "type": "lab",
+  "enable_drafts": true,
+  "title": "2. Рекурсия, процедуры высшего порядка, обработка списков",
+  "variant": "random"
+}

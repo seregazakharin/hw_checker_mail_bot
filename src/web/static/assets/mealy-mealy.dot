@@ -1,0 +1,10 @@
+digraph {
+  rankdir=LR
+  fictive_in [style=invis]
+  mealy1 [label="Автомат\nМили 1", shape=rect, style=rounded]
+  mealy2 [label="Автомат\nМили 2", shape=rect, style=rounded]
+  fictive_out [style=invis]
+  fictive_in -> mealy1 [label="X"]
+  mealy1 -> mealy2 [label="Y"]
+  mealy2 -> fictive_out [label="Z"]
+}

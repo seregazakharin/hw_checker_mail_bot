@@ -1,0 +1,11 @@
+a = 1
+b = a
+c = b
+d = 2
+e = d
+f = d
+g = e+f
+h = 3
+i = 4
+j = h+i
+k = j

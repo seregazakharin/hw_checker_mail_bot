@@ -1,0 +1,405 @@
+{% extends "base.html" %}
+{% block title %}
+    {{ gro_info.name }} — {{ crs_name }}
+{% endblock %}
+{% block content %}
+<div class="small-screen-wrapper">
+    <header class="paper header">
+        <div class="header_menu">
+            <div>
+                <div>
+                    <div class="header_menu-element">
+                        <a href="/teacher?semester={{ id }}" class="link" accesskey="ь">
+                            Очеред<b>ь</b> посылок
+                        </a>
+                    </div>
+                    {% for courseid, course in info[id].courses.items() %}
+                    <div class="header_menu-element">
+                        {% if courseid == crs %}
+                        <b>{{ course.name }}</b>
+                        {% else %}
+                        <a href="/courses?semester_id={{ id }}&course_id={{ courseid }}&group_id={{ gro }}"
+                            class="link">
+                            {{ course.name }}
+                        </a>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="header_submenu">
+                    {% for groupid, group in info[id].courses[crs].groups.items() | sort_by_group_name %}
+                    <div class="header_menu-element">
+                        {% if groupid == gro %}
+                        <b>{{ group.name }}</b>
+                        {% else %}
+                        <a href="/courses?semester_id={{ id }}&course_id={{ crs }}&group_id={{ groupid }}" class="link">
+                            {{ group.name }}
+                        </a>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="header_right-menu">
+            <a href="/mail">
+                <button class="button">
+                    Сообщения
+                </button>
+            </a>
+        </div>
+
+        <div class="header_right-menu">
+            <a href="/logout">
+                <button class="button">
+                    Выход
+                </button>
+            </a>
+        </div>
+    </header>
+    <div class="paper content">
+        <div class="top-right-menu-wrapper">
+            <span class="select-label">
+                Семестр
+            </span>
+            <select name="sem" id="semester-select">
+                {% for semid, sem in info.items() %}
+                <option value="{{ semid }}" {% if sem.id==id %}selected{% endif %}>{{ sem.name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <a name="table" id="table" onclick="
+                                   (function(){
+                                       location.hash = '#table';
+                                       document.getElementById('table').scrollIntoView();
+                                   })()" accesskey="0">
+            Преподаватель: {{ teacher.surname }} {{ teacher.name }} {{ teacher.patronymic }}
+        </a>
+        {% if exam %}
+        <div>
+            Защита ДЗ: вариант {{ exam.name }}, с&nbsp;{{ exam.start.isoformat() }} до&nbsp;{{ exam.end.isoformat() }},
+            <a href="{{url_for("access_code", course_id=crs)}}">код доступа</a>.
+        </div>
+        {% endif %}
+        <div>
+            <table class="courses-table">
+                <tr>
+                    <td class="courses-table_cell cell_vstrong cell_hstrong">
+                    </td>
+                    {% if control or show_markbook %}
+                    <td class="courses-table_cell cell_vstrong cell_hstrong">
+                        Номер зачётки
+                    </td>
+                    {% endif %}
+                    {% for modid, mod in info[id].courses[crs].groups[gro] | ordered_modules %}
+                    {% for taskid, task in mod.tasks.items() %}
+                    <td class="courses-table_cell cell_hstrong">
+                        <div class="courses-table_vertical-wrapper">
+                            <div class="courses-table_vertical-cell">
+                                {% if task.required %}<b>{% endif %}
+                                <span title="{{ task.title + "\n" + task.name }}">
+                                    {{ task.name_wo_version }}
+                                </span>
+                                {% if task.required %}</b>{% endif %}
+                            </div>
+                        </div>
+                    </td>
+                    {% endfor %}
+                    <td class="courses-table_cell cell_vstrong cell_hstrong">
+                        М{{ mod.number }}
+                    </td>
+                    {% endfor %}
+                    <td class="courses-table_cell cell_vstrong cell_hstrong">
+                        ∑
+                    </td>
+                    {% if control %}
+                    <td class="courses-table_cell cell_vstrong cell_hstrong">
+                    </td>
+                    {% endif %}
+                </tr>
+                {% for no, (studentid, student) in enumerate(cont.items(), 1) %}
+                <tr{% if not student.enabled %} class="cell_disabled"{% endif %}>
+                    <td class="courses-table_cell cell_vstrong">
+                        <a href="/student?student_id={{ student.mark_book_id }}&course_id={{ crs }}" class="link">
+                            {{ no }}. {{ student.surname }} {{ student.name }}{%
+                                if show_patronymic %} {{ student.patronymic }}{% endif %}{%
+                                if not student.unique_name %}.{% endif %}
+                                {# Странное форматирование выше, чтобы при отсутствии отчества не добавлялся пробел #}
+                        </a>
+                        {% if student.ok() %}<sup>{{ student.course_score }}</sup>
+                        {% elif student.defence_admission() %}<sup>*</sup>{% endif %}
+                    </td>
+                    {% if control or show_markbook %}
+                    <td class="courses-table_cell cell_vstrong">
+                        {{ student.mark_book_id }}
+                    </td>
+                    {% endif %}
+                    {% for modid, mod in student | ordered_modules %}
+                    {% for taskid, task in mod.tasks.items() %}
+                    <td class="courses-table_cell_center {{ task.submissions_status | get_submission_color_class }}">
+                        {% if task.for_teacher_click() %}
+                        <div id="lbdiv{{task.name}}{{student.mark_book_id}}" class="popup"
+                         onclick="popup('{{task.name}}{{student.mark_book_id}}')"
+                         title="{{ student.surname }} {{ student.name }} — {{ task.name_wo_version }}">
+                            {% if task.rk_rewrite() %}
+                            {{ task.submissions[0].score }}
+                            {% else %}
+                            {{ task.type_stage() | task_type_icon }}
+                            {% endif %}
+                            <span class="popuptext" id="{{task.name}}{{student.mark_book_id}}" style='word-wrap:break-word;'>
+                                <form method="post" id="submit-form">
+                                    {{ task.type | task_type_popup_header }}
+                                    {% if task.required %} — Зачёт{% endif %}
+                                    <div style="margin:0 3%">
+                                        {{student.surname}} {{student.name}} - {{task.name_wo_version}}{% if task.var_id %} - Вариант {{task.var_id}}
+                                        <p><div style="overflow:scroll; max-height:150px; margin: 0 3%;">{{task.variant | safe}}</div></p>{% endif %}
+                                    </div>
+                                    <input name="action" value="cell" hidden />
+                                    <input name="id" value="{{student.mark_book_id}}" hidden />
+                                    <input name="task" value="{{task.id}}" hidden />
+                                    <div class="info_element">
+                                        {% if task.type != "lab" %}
+                                        Баллы <input type="text" class="form_input form_number_input" value="" autocomplete="off"
+                                          maxValue="{{ info.task_course_score }}" name="score" id="score-input"/><br>
+                                        ({% if task.min_score %}Мин. {{task.min_score}}, {% endif %}Макс. {{task.score}})
+                                        {% endif %}
+                                    </div>
+                                    <input name="type" value="{{task.type_stage()}}" hidden />
+                                    <input name="need" value={{task.min_score or 0}} hidden />
+                                    <input name="required" value="{{task.required}}" hidden />
+                                    <input name="var_id" value="{{task.var_id}}" hidden />
+                                    <p>Добавить комментарий:<textarea name="comment"></textarea>
+                                    <p>
+                                        <a href="/submission?task_id={{ taskid }}&spectate={{ studentid }}&course_id={{ crs }}#variant" class="link">
+                                            Страница задачи
+                                        </a>
+                                    </p>
+                                    <p>
+                                        <div class="form_button-wrapper">
+                                            <input id="submit-button" type="submit" class="button"
+                                                value='{% if task.type_stage() == "lab_locked"
+                                                    %}Выдать лабораторную{%
+                                                 elif task.type_stage() == "lab_given"
+                                                    %}Разблокировать отчёт{%
+                                                 else
+                                                    %}Оценить{%
+                                                 endif %}'
+                                            />
+                                            {% if task.type_stage() == "lab_given" %}
+                                            <input type="checkbox" id="banned" name="banned" title="Забанить"/>
+                                            <label for="banned">Забанить</label>
+                                            {% else %}
+                                            <input type="checkbox" id="banned" name="banned" hidden/>
+                                            {% endif %}
+                                        </div>
+                                    </p>
+                                    {% if task.rk_rewrite() %}
+                                    <p>
+                                        <a href="/submission?submission_id={{ task.submissions[0].id }}" class="link">
+                                            Последняя посылка: {{ scores_form(task.submissions[0].score) }}
+                                        </a>
+                                    </p>
+                                    {% endif %}
+                                </form>
+                            </span>
+                        </div>
+                        <script>
+                            document.addEventListener('click', function handleClickOutsideBox(event) {
+                                const box = document.getElementById("lbdiv{{task.name}}{{student.mark_book_id}}");
+                                const frm = document.getElementById("{{task.name}}{{student.mark_book_id}}")
+                                if (!box.contains(event.target) && !box.contains(event.target)) {
+                                    frm.style.display = 'none';
+                                }
+                            });
+                        </script>
+                        {% elif task.with_scores() %}
+                        <a href="/submission?submission_id={{ task.submissions[0].id }}" class="link"
+                         title="{{ student.surname }} {{ student.name }} — {{ task.name_wo_version }}">
+                            {{ task.submissions[0].score }}{% if task.submissions[0].plagiarism %}<sup>©</sup>{% endif %}
+                        </a>
+                        {% endif %}
+                    </td>
+                    {% endfor %}
+                    <td class="courses-table_cell_center cell_vstrong {{ mod.ok() | get_module_color_class }}">
+                        {{ mod.full_score }}
+                    </td>
+                    {% endfor %}
+                    <td class="courses-table_cell_center cell_vstrong {{ student.ok() | get_module_color_class }}">
+                        {{ student.course_score }}
+                    </td>
+                    {% if control %}
+                    <td class="courses-table_cell_center cell_vstrong">
+                        <form method="post" id="student-contol">
+                            <input name="action" value="student" hidden />
+                            <input name="id" value="{{student.mark_book_id}}" hidden />
+                            <input name="value" value="{{ 1 - student.enabled }}" hidden />
+                            <input name="submit-button" type="submit" value="{% if student.enabled %}Отключить{% else %}Включить{% endif %}" />
+                        </form>
+                    </td>
+                    {% endif %}
+                </tr>
+                {% endfor %}
+                <tr>
+                    <td class="courses-table_cell cell_vstrong cell_hstrong">
+                    </td>
+                    {% if control or show_markbook %}
+                    <td class="courses-table_cell cell_vstrong cell_hstrong">
+                    </td>
+                    {% endif %}
+                    {% for modid, mod in info[id].courses[crs].groups[gro] | ordered_modules %}
+                    {% for taskid, task in mod.tasks.items() %}
+                    <td class="courses-table_cell cell_hstrong">
+                        {{ task.score }}
+                    </td>
+                    {% endfor %}
+                    <td class="courses-table_cell cell_vstrong cell_hstrong">
+                        {{ mod.min_score }}<br/>{{ mod.get_max_score() }}
+                    </td>
+                    {% endfor %}
+                    <td class="courses-table_cell cell_vstrong cell_hstrong">
+                    </td>
+                    {% if control %}
+                    <td class="courses-table_cell cell_vstrong cell_hstrong">
+                    </td>
+                    {% endif %}
+                </tr>
+            </table>
+        </div>
+        <div>
+            Закладурки: <a href="javascript:
+(function(){
+const MAGIC = '{{MAGIC}}M';
+
+  if (document.domain == 'eu.bmstu.ru') {
+    if (! decodeURI(document.location.href).endsWith('/М/')) {
+      alert('Это не страница модулей');
+      return;
+    }
+
+    const fill_table = function(text) {
+      let not_found = '';
+      for (const line of text.split('\n')) {
+        const fs = line.trim().split(';');
+        if (fs[0] != MAGIC) {
+          alert('⚠НЕПРАВИЛЬНЫЙ ФОРМАТ БУФЕРА ОБМЕНА!');
+          return;
+        }
+        const mbid = fs[1];
+        const trs = document.getElementsByTagName('tr');
+        let found = false;
+        for (let i = 0; i < trs.length && ! found; ++i) {
+          const tr = trs[i];
+          const tds = tr.getElementsByTagName('td');
+          if (tds[2] && tds[2].innerText == mbid) {
+            const ins = tr.getElementsByTagName('input');
+            for (let i = 1; i < Math.min(fs.length - 1, ins.length); ++i) {
+              ins[i].value = fs[i + 1];
+            }
+            found = true;
+          }
+        }
+        if (! found) not_found += 'Не найдено ' + mbid + '\n';
+      }
+      if (not_found) alert(not_found);
+    };
+
+    navigator.clipboard.readText()
+    .then(text => {
+      fill_table(text);
+      alert('Таблица заполнена');
+    })
+    .catch(err => alert('Error: ' + err));
+
+  } else {
+    const t = document.getElementById('forpaste{{MAGIC}}M').innerText.trim();
+    navigator.clipboard.writeText(t)
+    .then(() => alert('Баллы скопированы в буфер обмена'))
+    .catch(err => alert('Error: ' + err));
+  }
+  }())"
+            >Модули: hw.iu9 → eu</a>, <a href="javascript:
+(function(){
+const MAGIC = '{{MAGIC}}KM';
+
+  if (document.domain == 'eu.bmstu.ru') {
+    if (! decodeURI(document.location.href).endsWith('/КМ/')) {
+      alert('Это не страница контрольных мероприятий');
+      return;
+    }
+
+    const fill_table = function(text) {
+      let not_found = '';
+      for (const line of text.split('\n')) {
+        const fs = line.trim().split(';');
+        if (fs[0] != MAGIC) {
+          alert('⚠НЕПРАВИЛЬНЫЙ ФОРМАТ БУФЕРА ОБМЕНА!');
+          return;
+        }
+        const mbid = fs[1];
+        const trs = document.getElementsByTagName('tr');
+        let found = false;
+        for (let i = 0; i < trs.length && ! found; ++i) {
+          const tr = trs[i];
+          const tds = tr.getElementsByTagName('td');
+          if (tds[2] && tds[2].innerText == mbid) {
+            const ins = tr.getElementsByTagName('input');
+            console.log([mbid, fs, ins, ins.length]);
+            for (
+              let i = 0; i < Math.min(fs.length - 2, (ins.length - 1) / 2); ++i
+            ) {
+              ins[2 * i + 1].value = fs[i + 2];
+              ins[2 * i + 2].value = fs[i + 2];
+            }
+            found = true;
+          }
+        }
+        if (! found) not_found += 'Не найдено ' + mbid + '\n';
+      }
+      if (not_found) alert(not_found);
+    };
+
+    navigator.clipboard.readText()
+    .then(text => {
+      fill_table(text);
+      alert('Таблица заполнена');
+    })
+    .catch(err => alert('Error: ' + err));
+
+  } else {
+    const t = document.getElementById('forpaste{{MAGIC}}KM').innerText.trim();
+    navigator.clipboard.writeText(t)
+    .then(() => alert('Баллы скопированы в буфер обмена'))
+    .catch(err => alert('Error: ' + err));
+  }
+  }())"
+            >ДЗ: hw.iu9 → eu</a>{% if gro_info.eu_uuid %},
+            ЭУ: <a href="https://eu.bmstu.ru/modules/progress3/group/{{gro_info.eu_uuid}}">текущая успеваемость</a>,
+            <a href="https://eu.bmstu.ru/modules/session/group/{{gro_info.eu_uuid}}">сессия</a>
+            {% endif %}
+            // Настройки:
+            <a href="/courses?semester_id={{id}}&course_id={{crs}}&group_id={{gro}}&control={{ 1 - control }}&show_markbook={{ show_markbook }}#table">
+                {{ control | ballot_box }} управление студентами</a>,
+            показывать
+            <a href="/courses?semester_id={{id}}&course_id={{crs}}&group_id={{gro}}&control={{ control }}&show_markbook={{ 1 - show_markbook }}#table">
+                {{ show_markbook | ballot_box }} номера зачёток</a>,
+            <a href="/courses?semester_id={{id}}&course_id={{crs}}&group_id={{gro}}&control={{ control }}&show_patronymic={{ 1 - show_patronymic }}#table">
+                {{ show_patronymic | ballot_box }} отчества
+            </a>
+        </div>
+    </div>
+    {% include "footer.html" %}
+</div>
+<script src="static/courses.js"></script>
+
+{# Переносы строк должны быть именно такими! #}
+<div id="forpaste{{MAGIC}}M" hidden=true>
+{% for student in cont.values() %}{% if student.enabled %}{{MAGIC}}M;{{ student.mark_book_id.strip() }}{% for mod in student | ordered_module_values %};{{ mod.full_score_adj }}{% endfor %}
+{% endif %}{% endfor %}
+</div>
+<div id="forpaste{{MAGIC}}KM" hidden=true>
+{% for student in cont.values() %}{% if student.enabled %}{{MAGIC}}KM;{{ student.mark_book_id.strip() }}{% for mod in student | ordered_module_values %};{{ mod.hw_progress }}{% endfor %}
+{% endif %}{% endfor %}
+</div>
+{% endblock %}

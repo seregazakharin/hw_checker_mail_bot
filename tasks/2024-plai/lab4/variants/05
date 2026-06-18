@@ -1,0 +1,42 @@
+НУИЯП-Go с ООП без наследования в стиле Go. Определения классов
+имеют синтаксис
+
+```
+t.Definition ::= …
+  | (class s.ClassName
+      (fields (s.Name t.ConstExpr)*)?
+      (method s.Name (s.Name+) t.LocalVars? e.Code)+
+    )
+s.ClassName ::= s.Name
+```
+
+Разные классы могут иметь одноимённые методы.
+
+Определения интерфейсов имеют синтаксис:
+
+```
+t.Definition ::= … | (interface s.InterfaceName e.Methods)
+e.Methods ::= s.Name+
+s.InterfaceName ::= s.Name
+```
+
+Различные интерфейсы не могут иметь одноимённые методы.
+
+Оператор присваивания интерфейсу имеет вид
+
+```
+t.Statement ::= …
+  | (assign-interface t.Expr ":" s.InterfaceName ":=" t.Expr ":" s.ClassName)
+```
+
+Интерфейсы компилируются в структуры, содержащие указатель на экземпляр
+класса и указатели на методы интерфейса.
+
+Выражения пополняются вызовами методов классов (`cmcall`) и интерфейсов
+(`imcall`):
+
+```
+t.Expr ::= …
+  | (cmcall t.ObjectPtr ":" s.ClassName s.MethodName t.Expr*)
+  | (imcall t.ObjectPtr s.MethodName t.Expr*)
+```

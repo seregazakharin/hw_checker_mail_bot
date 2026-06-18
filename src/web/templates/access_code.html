@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block meta %}
+{% if not is_student %}
+<meta http-equiv="refresh" content="1;/access_code{% if timestamp_from and subs | length > 0 %}?timestamp_from={{ timestamp_from }}{% endif %}"/>
+{% endif %}
+{% endblock %}
+{% block content %}
+<div class="login_wrapper">
+    <div class="paper">
+        {% if is_student %}
+        <h1 class="form_field-wrapper">Код доступа</h1>
+        <form method="post">
+            <div class="form_field-wrapper">
+                <input type="text" name="code" class="form_input" placeholder="1234"
+                    autocomplete="off"/>
+            </div>
+            {% if error_message %}<div style="color:red">{{error_message}}</div>{% endif %}
+            <div>
+                Если не&nbsp;хотите получать<br/>
+                доступ к&nbsp;защите домашнего задания,<br/>
+                оставьте это поле пустым
+            </div>
+            <input type="submit" value="Продолжить" class="button">
+        </form>
+        {% elif subs | length > 0 %}
+        <h1 class="form_field-wrapper">Код доступа</h1>
+        <div style="font-size: 700%{% if time_alert %}; color:red {% endif %}">{{ code }}</div>
+        <div style="font-size: 400%">{{ expires }}</div>
+        <div style="font-size: 200%">{{ now }}</div>
+        <h1>Тестируются посылки ({{ subs_count }}):</h1>
+        <table class="tasks_table" style="font-size: 200%">
+            <thead>
+                <tr>
+                    <th class="tasks_table-cell">
+                        Задача
+                    </th>
+                    <th class="tasks_table-cell">
+                        Отправлено
+                    </th>
+                    <th class="tasks_table-cell">
+                        Студент
+                    </th>
+                    <th class="tasks_table-cell">
+                        Курс
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for submission in subs %}
+                <tr>
+                    <td class="tasks_table-cell_border {{ submission.status_and_plag() | get_submission_color_class }}">
+                        <div class="tasks_table-cell_padding">
+                            {{submission.task_course_task_name}}
+                        </div>
+                    </td>
+                    <td class="tasks_table-cell_border">
+                        <div class="tasks_table-cell_padding">
+                            {{ submission.send_timestamp | format_timestamp }}
+                        </div>
+                    </td>
+                    <td class="tasks_table-cell_border">
+                        <div class="tasks_table-cell_padding">
+                            {{submission.student_surname}}
+                            {{submission.student_name}}
+                            {{submission.student_group}}
+                        </div>
+                    </td>
+                    <td class="tasks_table-cell_border">
+                        <div class="tasks_table-cell_padding">
+                            {{submission.course_name}}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <h1 class="form_field-wrapper">Код доступа</h1>
+        <div style="font-size: 1000%{% if time_alert %}; color:red {% endif %}">{{ code }}</div>
+        <div style="font-size: 500%">{{ expires }}</div>
+        <div style="font-size: 200%">{{ now }}</div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

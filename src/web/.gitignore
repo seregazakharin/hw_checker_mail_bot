@@ -1,0 +1,5 @@
+.venv
+.envrc
+.direnv
+__pycache__
+database.db

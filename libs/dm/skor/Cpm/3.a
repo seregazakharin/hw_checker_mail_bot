@@ -1,0 +1,3 @@
+digraph {
+  A [label = "A(100)", color = red]
+}

@@ -1,0 +1,8 @@
+{
+  "languages": [
+    "Markdown"
+  ],
+  "type": "lab",
+  "title": "1.5 Порождение лексического анализатора с\u00A0помощью Flex",
+  "variant": "random"
+}

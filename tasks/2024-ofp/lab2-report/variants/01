@@ -1,0 +1,23 @@
+Последовательность, конструируемая как арифметическая прогрессия:
+
+$$a\left(n\right)=a_{0}+dn.$$
+
+Сумма двух последовательностей (знак «`+`»)
+определяется как:
+
+$$a=a_{1}+a_{2}\quad\Longleftrightarrow\quad\forall n\geq0:\;a\left(n\right)=a_{1}\left(n\right)+a_{2}\left(n\right).$$
+
+Умножение последовательности на число (знак «`*`»):
+
+$$a=k\star a_{1}\quad\Longleftrightarrow\quad\forall n\geq0:\;a\left(n\right)=ka_{1}\left(n\right).$$
+
+Обнуление всех членов последовательности, начиная с заданного номера
+(знак «`/`»):
+
+$$a=a_{1}/n_{0}\quad\Longleftrightarrow\quad\forall n\geq0:\;a\left(n\right)=\begin{cases}
+a_{1}\left(n\right), & n<n_{0};\\
+0, & n\geq n_{0}.
+\end{cases}$$
+
+Кроме того, в классе должен быть реализован метод «`get`»,
+возвращающий $i$-й элемент последовательности.

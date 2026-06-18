@@ -1,0 +1,10 @@
+{
+  "languages": [
+    "Markdown"
+  ],
+  "type": "lab",
+  "title": "3.2 Форматтер исходных текстов",
+  "enable_drafts": true,
+  "attach_pics": true,
+  "variant": "random"
+}

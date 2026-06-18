@@ -1,0 +1,1 @@
+eval(a, b, c) := a*pow(b,c);

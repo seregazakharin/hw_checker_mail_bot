@@ -1,0 +1,327 @@
+{% extends "base.html" %}
+{% block title %}
+{{ info.name }} — {{ student.surname }} {{ student.name }} — Сервер поддержки учебного процесса
+{% endblock %}
+{% block content %}
+{% if exam %}
+<div class="exam-panel-common exam-panel-stub"></div>
+<div class="exam-panel-common exam-panel">
+    {{ student.surname }} {{ student.name }} ({{student.group}}),
+    защита ДЗ {{ exam.start.strftime("%H:%M") }}&ndash;{{ exam.end.strftime("%H:%M") }}
+</div>
+{% endif %}
+<script src="/static/set_prev.js"></script>
+<script>
+    const MAX_ALLOWED_SIZE = {{ Limits.MAX_SUBMISSION_SIZE }};
+    const MAX_PICTURES_SIZE = {{ Limits.MAX_PICTURES_SIZE }};
+</script>
+<div class="screen-wrapper">
+    <div class="content-wrapper">
+        <header class="paper header">
+            <div class="header_menu">
+                {% if not is_student %}
+                <div class="header_menu-element">
+                    <a href="/student?student_id={{ spec }}&course_id={{ c_id }}" class="link">
+                        Назад
+                    </a>
+                </div>
+                {% else %}
+                <div class="header_menu-element">
+                    <a href="/student?course_id={{ info.course_id }}" class="link">
+                        Курсы
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+            <div class="header_right-menu">
+                <a href="/mail">
+                    <button class="button">
+                        Сообщения
+                    </button>
+                </a>
+            </div>
+            <div class="header_right-menu">
+                <a href="/logout">
+                    <button class="button">
+                        Выход
+                    </button>
+                </a>
+            </div>
+        </header>
+        <div class="paper content">
+            {% if not is_student %}
+            <div class="info_element">
+                Студ<u>е</u>нт:
+                {# Буква «е» в accesskey — кириллическая #}
+                <a href="/student?student_id={{ student.mark_book_id }}&course_id={{ info.course_id }}" class="link" accesskey="е">
+                    {{ student.surname }} {{ student.name }} {{ student.patronymic }}
+                </a>
+            </div>
+            {% endif %}
+            <div>
+                {% if task_guard == TaskGuard.Opened or not is_student %}
+                {% autoescape false %}
+                {{ info.description }}
+                {% if info.variant %}
+                Вариант {{ info.variant_num }}<br>
+                {{ info.variant }}
+                {% endif %}
+                {% endautoescape %}
+                {% elif task_guard == TaskGuard.ReqAccess %}
+                <div class="access-exam-task">
+                    <h3 align="center">Доступ к&nbsp;защите домашнего задания заблокирован</h3>
+                    <div>Доступ можно получить только во&nbsp;время проведения защиты домашнего задания.</div>
+                    <div><a href="/logout">Перелогиньтесь</a>, чтобы получить доступ.</div>
+                </div>
+                {% elif task_guard == TaskGuard.Error %}
+                <div class="access-exam-task">
+                    <h3 align="center">Произошла ошибка доступа к&nbsp;защите домашнего задания</h3>
+                    <div>Код ошибки <b>{{error_code}}</b>, сообщите его преподавателю, он потом проверит по&nbsp;логам.</div>
+                </div>
+                {% elif task_guard == TaskGuard.NoDefenceAdmission %}
+                <div class="access-exam-task">
+                    <h3 align="center">Вы не допущены к защите домашней работы</h3>
+                </div>
+                {% endif %}
+                {% if exam_access is not none %}
+                <hr/>
+                <div>
+                    Допуск к защите ДЗ:
+                    {% if exam_access %}
+                    <font color="green"><b>ДА</b></font>.
+                    {% else %}
+                    <font color="red"><b>НЕТ</b></font>.
+                    {% endif %}
+                </div>
+                <div>
+                    Студент допущен к защите домашнего задания, если в каждом модуле выполнены не менее половины задач.
+                    Задача считается выполненной, если
+                    <ul>
+                        <li>она прошла тесты с приемлемым уровнем плагиата, либо</li>
+                        <li>она засчитана преподавателем.</li>
+                    </ul>
+                </div>
+                {% endif %}
+            </div>
+            {% if info.type == "lab" and subs | unlocks == 0 %}
+            <h3>Лабораторная работа ещё не выдана</h3>
+            {% elif info.type == "lab" and subs | unlocks == 1 and not info.enable_drafts %}
+            <h3>Покажите лабораторную работу преподавателю, чтобы разблокировать возможность отправки отчёта</h3>
+            {% elif info.type == "rk" %}
+            <h3>Рубежный контроль сдаётся на листочке :)</h3>
+            {% elif info.type == "seminar" %}
+            <h3>Семинар — отправка посылок невозможна</h3>
+            {% elif blocked %}
+            <h3>Отправка новых решений была заблокирована преподавателем</h3><br/>
+            {% elif is_student %}
+            <form method="post" id="submit-form" enctype="multipart/form-data">
+                <input type="hidden" id="machineid" name="machineid" value="">
+                <script type="text/javascript">
+                    if (! localStorage.getItem("machineid")) {
+                        localStorage.setItem("machineid", "{{machineid}}");
+                    }
+                    document.getElementById("machineid").value = localStorage.getItem("machineid");
+                </script>
+                <div id="form-wrapper">
+                    <b>Язык реализации:</b>
+                    {% for lang in info.languages %}
+                    <input type="radio" id="lang{{ lang[0] }}" name="lang" value="{{ lang[0] }}"
+                        {% if info.languages | length==1 %}hidden checked{% elif lang[1] == current_lang %}checked{% endif %}
+                        onchange="switchColors(this.value);" />
+                    <label for="lang{{ lang[0] }}">{{ lang[1] }}</label>
+                    {% endfor %}
+                    {% if info.enable_drafts %}
+                    {% if info.type == "lab" and subs | unlocks == 1 %}
+                    <input type="checkbox" id="draft" name="draft" hidden checked/>
+                    <b title="Для черновика тесты выполнены не будут">Это черновик!</b>
+                    {% else %}
+                    <input type="checkbox" id="draft" name="draft" title="Для черновика тесты выполнены не будут" />
+                    <label for="draft" title="Для черновика тесты выполнены не будут">Черновик</label>
+                    {% endif %}
+                    {% endif %}
+                    <input type="button" onclick='codeArea.dispatchEvent(new Event("reload"));'
+                        value="Перезагрузить раскраску (Alt-R)" style="float: right;" accesskey="r"/>
+                    <div class="form_code-wrapper">
+                        <div id="code-wrapper">
+                            <div id="num_col" contenteditable="false">1</div>
+                            <div id="code-area" contenteditable="true" spellcheck="false" class="mathjax_ignore"
+                                >{{ init_content or "\n" }}</div>
+                            <input id="code" type="hidden" name="submission" hidden />
+                        </div>
+                    </div>
+                    {% if error_message %}
+                    <div style="color: red;">{{ error_message }}</div>
+                    {% endif %}
+                    <div class="form_code-submit-wrapper">
+                        {% if exam %}
+                        <div class="form_field-wrapper">
+                            <input type="text" name="code" class="form_input" placeholder="1234"
+                                autocomplete="off"/>
+                        </div>
+                        {% endif %}
+                        <div class="form_button-wrapper">
+                            <input id="file-picker" type="file" accept=".c,.cpp,.java,.go,.md,.scm,.rkt" hidden />
+                            <label for="file-picker" class="button">
+                                Из файла
+                            </label>
+                        </div>
+                        <div class="form_button-wrapper">
+                            <input id="access-button" type="submit" class="button" value="Отправить" />
+                        </div>
+                    </div>
+                    {% if info.attach_pics %}
+                    <div>Можно прикреплять картинки (суммарный объём не&nbsp;более 1&nbsp;Мбайта):</div>
+                    <ul id="pics-list">
+                    </ul>
+                    <div>Суммарный объём картинок <span id="pics-volume">0</span>&nbsp;байт.</div>
+                    <div class="form_code-submit-wrapper">
+                        <div class="form_button-wrapper">
+                            <input id="pics-picker" type="file" accept="image/*" hidden />
+                            <label for="pics-picker" class="button">
+                                Добавить картинку
+                            </label>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </form>
+            {% endif %}
+            {% for sub_no, submission in enumerate(subs) %}
+            <details class="test-result_details" {% if show_first_submission(sub_no, submission) %} open{% endif %}>
+                <summary>
+                    Попытка {{ submission.send_timestamp | format_timestamp }}{% if submission.strdelta() %}<span
+                        title="{{ submission.strdelta() }}"><sup>{{ '\N{STOPWATCH}' }}</sup></span>{% endif %}.
+                    {{ (submission.status, submission.draft) | format_submission_status }}{% if not is_student %}.
+                    <a href="/submission?submission_id={{ submission.id }}" class="link">В интерфейс преподавателя →</a>
+                    {% endif %}
+                </summary>
+                <div class="test-result_wrapper">
+                    <p class="test-result_paragraph"><b>Язык реализации:</b> {{ submission.language_name }}</p>
+                    {% if submission.plagcheck_status is not none %}
+                    <p class="test-result_paragraph"><b>Антиплагиат:</b> {{ submission.plagcheck_status | format_plagcheck_status }}</p>
+                    {% endif %}
+                    {% if submission.comment is not none %}
+                    <p class="test-result_paragraph">
+                        <b>Комментарий преподавателя:</b>
+                        {% for i, line in enumerate(submission.comment.split("\n")) %}{% if i != 0 %}<br/>{% endif %}{{ line }}{% endfor %}
+                    </p>
+                    {% endif %}
+                    <details class="test-result_paragraph">
+                        <summary>Код решения</summary>
+                        {% if not exam_hidden %}
+                        <div id="form-wrapper">
+                            <div class="form_code-submit-wrapper">
+                                <input type="button" class="button" value="Скопировать"
+                                    onclick="copyToCodeArea('subm{{ submission.id }}', {{ submission.language_id }})" />
+                            </div>
+                            <div class="test-result_code-block">
+                                <pre><code class="{{ submission.language_name | get_language_class }}" id="subm{{ submission.id }}">{{ submission.content }}</code></pre>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </details>
+                    {% if submission.output is not none %}
+                    <details class="test-result_paragraph" {% if show_first_submission(sub_no, submission) %} open{% endif %}>
+                        <summary>Результаты тестирования</summary>
+                        {% if not exam_hidden %}
+                        <div id="form-wrapper">
+                            <div class="test-result_code-block">
+                                <pre><code class="language-plaintext" id="output{{ submission.id }}">{{ submission.output }}</code></pre>
+                            </div>
+                            {% if submission.attachments_path is not none %}
+                            <p>Прикреплённые файлы:</p>
+                            <ul>
+                                {% for attach in submission | list_attaches %}
+                                <li>
+                                    <a href="/attach/{{ submission.attachments_path }}/{{ attach }}">{{ attach }}</a>
+                                    {% if attach.endswith('.png') %}
+                                    <br/><img src="/attach/{{ submission.attachments_path }}/{{ attach }}"/>
+                                    {% endif %}
+                                </li>
+                                {% endfor %}
+                            </ul>
+                            {% endif %}
+                            {% if submission.pictures | length > 0 %}
+                            <div>Картинки:</div>
+                            <ul>
+                                {% for picture in submission.pictures %}
+                                <li>
+                                    <a href="/picture/{{ submission.id }}/{{ picture.name }}">{{ picture.name }}</a>
+                                </li>
+                                {% endfor %}
+                            </ul>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                    </details>
+                    {% endif %}
+                </div>
+            </details>
+            {% endfor %}
+            <br>
+            <br>
+            <details {% if messages | length > 0 %} open  {% endif %}>
+                <summary>
+                    <h2 id="task-message-section-header">
+                        Переписка по&nbsp;заданию ({{gram_number((messages | length), "сообщение", "сообщения", "сообщений")}})
+                    </h2>
+                </summary>
+                <div class="chat-container">
+                    <div class="messages-container">
+                        {% if messages | length == 0%}
+                        <h3>
+                            По данному заданию нет сообщений
+                        </h3>
+                        {% endif %}
+                        {% for m in messages %}
+                        <details class="message">
+                            <summary>
+                                #{{ m.id }} -
+                                {% if is_sent(m) %} 📤 Отправлено {% else %} 📥 Получено {% endif %} - {{ m.sent }}
+                                {% if m.prev_id != -1 %}<span class="reply-to">Ответ на #{{ m.prev_id }}</span>{% endif %}
+                            </summary>
+                            <div class="message-content">
+                                {{ m.content }}
+                                <br>
+                                <button onclick="setPrev('{{ m.id }}');" {% if is_sent(m) %}hidden{% endif %}>
+                                    Ответить
+                                </button>
+                            </div>
+                        </details>
+                        {% endfor %}
+                    </div>
+                    <form  action="/mail" method="post" id="message-form" >
+                        <select name="reciever_login" hidden>
+                            {% if is_student %}
+                            <option value="{{  info.teacher }}" ></option>
+                            {% else %}
+                            <option value="{{  student.login }}" ></option>
+                            {% endif %}
+                        </select>
+                        <select name="task_ref" hidden>
+                            <option value="{{ info.ref }}" ></option>
+                        </select>
+                        <div id="prev_alert"></div>
+                        <br>
+                        <textarea name="content" value="" class="message_content_input" id="message_content_input"
+                            placeholder="Напишите сообщение..."/></textarea>
+                        <div>Длина сообщения ограничена 1000&nbsp;знаками.</div>
+                        <br>
+                        <br>
+                        <input id="prev" name="prev" value="-1" hidden/>
+                        <div class="form_button-wrapper">
+                            <input id="message-submit-button" type="submit"
+                                   class="button" value='Отправить'/>
+                        </div>
+                    </form>
+                </div>
+            </details>
+        </div>
+        {% include "footer.html" %}
+    </div>
+</div>
+<script src="/static/submission.js" defer></script>
+<script src="/static/rules.js" defer></script>
+<script src="/static/highlight_static.js" defer></script>
+<script src="/static/highlight_dynamic.js" defer></script>
+{% endblock %}

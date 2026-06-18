@@ -1,0 +1,4 @@
+Заменить вызов функции `assert(expr)`
+на конструкцию `if ! (expr) { fmt.Println("filename.go:NN:assertion failed"); }`,
+где вместо `filename.go` и `NN`
+должны находиться имя файла и номер строки с `assert`.

@@ -1,0 +1,8 @@
+{
+  "languages": [
+    "Markdown"
+  ],
+  "type": "lab",
+  "attach_pics": true,
+  "title": "ДЗ6: Рекуррентные нейронные сети (RNN, GRU, LSTM)"
+}

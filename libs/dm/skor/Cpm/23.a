@@ -1,0 +1,16 @@
+digraph {
+  A [label = "A(50)", color = blue]
+  B [label = "B(20)", color = blue]
+  C [label = "C(30)", color = blue]
+  D [label = "D(10)", color = blue]
+  E [label = "E(40)", color = red]
+  F [label = "F(30)", color = red]
+  G [label = "G(30)", color = red]
+  A -> B [color = blue]
+  B -> A [color = blue]
+  B -> C [color = blue]
+  C -> D [color = blue]
+  E -> F [color = red]
+  F -> G [color = red]
+  G -> D
+}

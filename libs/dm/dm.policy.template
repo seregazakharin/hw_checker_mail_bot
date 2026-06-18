@@ -1,0 +1,4 @@
+grant codeBase "file:@WORKDIR@/-" {
+    permission java.io.FilePermission "*", "read";
+};
+

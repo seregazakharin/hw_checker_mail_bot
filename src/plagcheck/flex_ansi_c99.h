@@ -1,0 +1,76 @@
+#ifndef FLEX_ANSI_C99_H_INCLUDED
+#define FLEX_ANSI_C99_H_INCLUDED
+
+#include <stdbool.h>
+#include "arrays.h"
+
+
+enum {
+	C_AUTO = 'a',
+	C_BOOL = 'b',
+	C_BREAK = 'c',
+	C_CASE = 'd',
+	C_CHAR = 'e',
+	C_CONST = 'f',
+	C_CONTINUE = 'g',
+	C_DEFAULT = 'h',
+	C_DO = 'i',
+	C_DOUBLE = 'j',
+	C_ELSE = 'k',
+	C_ENUM = 'l',
+	C_EXTERN = 'm',
+	C_FLOAT = 'n',
+	C_FOR = 'o',
+	C_GOTO = 'p',
+	C_IF = 'q',
+	C_INLINE = 'r',
+	C_INT = 's',
+	C_PTR_FIELD = 't',
+	C_REGISTER = 'u',
+	C_RESTRICT = 'v',
+	C_RETURN = 'w',
+	C_UNPAIRED_QUOTE = 'x',
+	C_DEC_VAR = 'y',
+	C_SIZEOF = 'z',
+	C_STATIC = 'A',
+	C_STRUCT = 'B',
+	C_SWITCH = 'C',
+	C_TYPEDEF = 'D',
+	C_UNION = 'E',
+	C_INC_VAR = 'F',
+	C_VOID = 'G',
+	C_VOLATILE = 'H',
+	C_WHILE = 'I',
+	C_IDENTIFIER = 'J',
+	C_CONSTANT = 'K',
+	C_STRING_LITERAL = 'L',
+	C_ELLIPSIS = 'M',
+	C_RIGHT_ASSIGN = 'N',
+	C_LEFT_ASSIGN = 'O',
+	C_ADD_ASSIGN = 'P',
+	C_SUB_ASSIGN = 'Q',
+	C_MUL_ASSIGN = 'R',
+	C_DIV_ASSIGN = 'S',
+	C_MOD_ASSIGN = 'T',
+	C_AND_ASSIGN = 'U',
+	C_XOR_ASSIGN = 'V',
+	C_OR_ASSIGN = 'W',
+	C_RIGHT_OP = 'X',
+	C_LEFT_OP = 'Y',
+	C_INC_OP = 'Z',
+	C_DEC_OP = '0',
+	C_PTR_OP = '1',
+	C_AND_OP = '2',
+	C_OR_OP = '3',
+	C_LE_OP = '4',
+	C_GE_OP = '5',
+	C_EQ_OP = '6',
+	C_NE_OP = '7',
+	C_INCLUDE = '8',
+	C_BAD = '9',
+};
+
+
+#endif /* FLEX_ANSI_C99_H_INCLUDED */
+
+/* vim: set sw=0 ts=4 noet: */

@@ -1,0 +1,16 @@
+digraph {
+  Drink [label = "Drink(3)"]
+  Eat [label = "Eat(2)"]
+  Mourn [label = "Mourn(24)", color = red]
+  Rest [label = "Rest(2)", color = blue]
+  Think [label = "Think(10)", color = red]
+  Win [label = "Win(100)", color = blue]
+  Work [label = "Work(8)", color = blue]
+  Eat -> Drink
+  Rest -> Work [color = blue]
+  Think -> Eat
+  Think -> Mourn [color = red]
+  Think -> Work
+  Work -> Rest [color = blue]
+  Work -> Win [color = blue]
+}
